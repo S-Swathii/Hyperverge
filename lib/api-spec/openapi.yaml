@@ -3,13 +3,18 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Assessment Intelligence Engine API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: assessments
+    description: Assessment generation and management
+  - name: questions
+    description: Question management and review
+
 paths:
   /healthz:
     get:
@@ -24,6 +29,169 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /assessments:
+    get:
+      operationId: listAssessments
+      tags: [assessments]
+      summary: List all assessments
+      responses:
+        "200":
+          description: List of assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assessment"
+
+    post:
+      operationId: createAssessment
+      tags: [assessments]
+      summary: Create a new assessment (trigger generation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssessmentBody"
+      responses:
+        "201":
+          description: Assessment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
+  /assessments/{id}:
+    get:
+      operationId: getAssessment
+      tags: [assessments]
+      summary: Get assessment with all questions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assessment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentWithQuestions"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteAssessment
+      tags: [assessments]
+      summary: Delete an assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /assessments/{id}/generate:
+    post:
+      operationId: generateAssessmentQuestions
+      tags: [assessments]
+      summary: (Re)generate questions for an assessment using AI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Generation started or completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentWithQuestions"
+
+  /assessments/{id}/export:
+    get:
+      operationId: exportAssessment
+      tags: [assessments]
+      summary: Export assessment as structured JSON
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exported assessment JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentExport"
+
+  /assessments/stats:
+    get:
+      operationId: getAssessmentStats
+      tags: [assessments]
+      summary: Get summary statistics across all assessments
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentStats"
+
+  /questions/{id}:
+    patch:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update a question (accept, reject, edit)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuestionBody"
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +202,229 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    CreateAssessmentBody:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [curriculum, jd]
+        title:
+          type: string
+        inputText:
+          type: string
+          description: The raw curriculum or JD text
+        difficulty:
+          type: string
+          enum: [easy, medium, hard, mixed]
+        targetQuestionCount:
+          type: integer
+          minimum: 5
+          maximum: 50
+      required:
+        - mode
+        - title
+        - inputText
+
+    Assessment:
+      type: object
+      properties:
+        id:
+          type: integer
+        mode:
+          type: string
+          enum: [curriculum, jd]
+        title:
+          type: string
+        inputText:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard, mixed]
+        targetQuestionCount:
+          type: integer
+        status:
+          type: string
+          enum: [pending, generating, ready, error]
+        skillCoverage:
+          type: object
+          additionalProperties:
+            type: number
+          nullable: true
+        extractedSkills:
+          type: array
+          items:
+            type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - mode
+        - title
+        - inputText
+        - status
+        - createdAt
+        - updatedAt
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        questionText:
+          type: string
+        questionType:
+          type: string
+          enum: [mcq, saq, coding, caselet]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        skill:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+          nullable: true
+        correctAnswer:
+          type: string
+          nullable: true
+        explanation:
+          type: string
+          nullable: true
+        reviewStatus:
+          type: string
+          enum: [pending, accepted, rejected]
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - assessmentId
+        - questionText
+        - questionType
+        - difficulty
+        - skill
+        - reviewStatus
+        - sortOrder
+        - createdAt
+        - updatedAt
+
+    AssessmentWithQuestions:
+      allOf:
+        - $ref: "#/components/schemas/Assessment"
+        - type: object
+          properties:
+            questions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Question"
+          required:
+            - questions
+
+    UpdateQuestionBody:
+      type: object
+      properties:
+        questionText:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+        explanation:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        reviewStatus:
+          type: string
+          enum: [pending, accepted, rejected]
+
+    AssessmentExport:
+      type: object
+      properties:
+        assessment:
+          $ref: "#/components/schemas/Assessment"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        skillCoverage:
+          type: object
+          additionalProperties:
+            type: number
+        difficultyDistribution:
+          type: object
+          additionalProperties:
+            type: integer
+        typeDistribution:
+          type: object
+          additionalProperties:
+            type: integer
+        totalAccepted:
+          type: integer
+        totalRejected:
+          type: integer
+        totalPending:
+          type: integer
+      required:
+        - assessment
+        - questions
+        - skillCoverage
+        - difficultyDistribution
+        - typeDistribution
+        - totalAccepted
+        - totalRejected
+        - totalPending
+
+    AssessmentStats:
+      type: object
+      properties:
+        totalAssessments:
+          type: integer
+        curriculumCount:
+          type: integer
+        jdCount:
+          type: integer
+        totalQuestions:
+          type: integer
+        acceptedQuestions:
+          type: integer
+        rejectedQuestions:
+          type: integer
+        pendingQuestions:
+          type: integer
+        recentAssessments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assessment"
+      required:
+        - totalAssessments
+        - curriculumCount
+        - jdCount
+        - totalQuestions
+        - acceptedQuestions
+        - rejectedQuestions
+        - pendingQuestions
+        - recentAssessments

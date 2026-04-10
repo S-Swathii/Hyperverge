@@ -1,0 +1,180 @@
+# **Assessment Intelligence Engine — Curriculum & JD-Aligned Generation**
+
+### **Context**
+
+Assessments today are:
+
+- Time-consuming to create
+- Often misaligned with **actual skills or role expectations**
+- Inconsistent across different creators and use cases
+
+Two primary personas need this:
+
+- **Trainers / Educators**
+    - Want to generate assessments from a **curriculum**
+    - Need **skill mapping + learning validation**
+- **Recruiters / Hiring Managers**
+    - Want to generate assessments from a **Job Description (JD)**
+    - Need **role-relevant evaluation for hiring decisions**
+
+Today, both flows are:
+
+- Manual
+- Hard to standardize
+- Difficult to ensure **coverage, difficulty balance, and relevance**
+
+---
+
+### **Mission**
+
+Design an **assessment intelligence engine** that can generate structured, high-quality assessments from:
+
+👉 **(A) Curriculum → Skill Validation Assessments**
+
+👉 **(B) Job Description → Role-Aligned Hiring Assessments**
+
+The system should ensure:
+
+- **Skill coverage**
+- **Difficulty calibration**
+- **Relevance to learning or hiring outcomes**
+
+---
+
+## **Mode A: Curriculum → Skill-Based Assessments (Trainer Flow)**
+
+### **Example**
+
+Input:
+
+- Course: Data Structures
+- Modules: Arrays, Linked Lists, Trees
+- Skills: Problem-solving, complexity analysis
+
+Output:
+
+- Module-wise assessments:
+    - Arrays → 5 MCQs + 2 coding problems
+    - Trees → 3 MCQs + 2 case-based problems
+- Skill mapping:
+- Problem-solving → 50%
+- Complexity → 30%
+- Conceptual understanding → 20%
+
+---
+
+### **Expected Capabilities**
+
+- Map **curriculum → skills → assessment items**
+- Ensure **coverage across modules**
+- Align questions to **learning objectives**
+- Identify **skill gaps based on performance**
+
+---
+
+## **Mode B: JD → Role-Aligned Assessments (Recruiter Flow)**
+
+### **Example**
+
+Input:
+
+- JD: Product Analyst
+- Skills: SQL, Metrics, Product Thinking
+- Difficulty: Medium
+
+Output:
+
+- 15 MCQs (concept + applied)
+- 5 SAQs (analytical reasoning)
+- 1 mini-case (product scenario)
+- Optional aptitude section
+- Coverage report:
+- SQL → 40%
+- Metrics → 30%
+- Product Thinking → 30%
+
+---
+
+### **Expected Capabilities**
+
+- Extract **skills from unstructured JD**
+- Map skills to **assessment formats**
+- Generate **role-relevant, non-generic questions**
+- Balance **screening efficiency vs depth**
+
+---
+
+### **Starter Kit**
+
+- Curriculum/module schema
+- Sample JDs
+- Role ↔ skill mapping
+- Difficulty taxonomy
+- Question/item schema
+
+---
+
+### **Objective**
+
+- Build a unified system that:
+    - Accepts **curriculum OR JD as input**
+    - Outputs structured **`assessment.json`**
+        - Question types (MCQ, SAQ, caselets, coding)
+        - Difficulty distribution
+        - Skill coverage
+- Generate a **coverage & validation report**
+- Design a **review interface**:
+    - Accept / edit / reject questions
+- Ensure:
+    - **Low redundancy**
+    - **High relevance**
+    - **Consistent quality**
+
+---
+
+### **What to Think About**
+
+- How do you extract and normalize:
+    - Skills from **structured curriculum vs unstructured JDs**?
+- What makes an assessment:
+    - **Learning-validating vs hiring-predictive**?
+- How do you ensure:
+    - **Coverage without repetition**?
+- How should difficulty adapt for:
+    - Beginner vs advanced roles?
+- How do you measure:
+    - **assessment effectiveness**?
+
+---
+
+### **Starter Kit**
+
+- Role ↔ skill mapping
+- Difficulty taxonomy
+- Question/item schema
+
+---
+
+### **Objective**
+
+- Generate structured output (`assessment.json`) with:
+    - Question types (MCQ, SAQ, caselets)
+    - Difficulty distribution
+    - Skill coverage
+- Build a **coverage validation layer**
+- Create a **review interface**:
+    - Accept / edit / reject items
+- Ensure **consistency + non-redundancy across questions**
+
+---
+
+### **What to Think About**
+
+- What makes an assessment:
+    - **Role-relevant vs generic**?
+- How do you ensure:
+    - **Skill coverage without repetition**?
+- How do you balance:
+    - **difficulty vs fairness**?
+- How should the system adapt for:
+    - Entry-level vs advanced roles?
