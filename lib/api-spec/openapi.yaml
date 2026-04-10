@@ -220,7 +220,8 @@ components:
           type: string
         inputText:
           type: string
-          description: The raw curriculum or JD text
+          description: Optional source material (curriculum or JD text)
+          nullable: true
         difficulty:
           type: string
           enum: [easy, medium, hard, mixed]
@@ -231,7 +232,6 @@ components:
       required:
         - mode
         - title
-        - inputText
 
     Assessment:
       type: object

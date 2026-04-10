@@ -42,7 +42,10 @@ export const createAssessmentBodyTargetQuestionCountMax = 50;
 export const CreateAssessmentBody = zod.object({
   mode: zod.enum(["curriculum", "jd"]),
   title: zod.string(),
-  inputText: zod.string().describe("The raw curriculum or JD text"),
+  inputText: zod
+    .string()
+    .nullish()
+    .describe("Optional source material (curriculum or JD text)"),
   difficulty: zod.enum(["easy", "medium", "hard", "mixed"]).optional(),
   targetQuestionCount: zod
     .number()

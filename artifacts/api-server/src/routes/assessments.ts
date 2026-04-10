@@ -137,7 +137,8 @@ router.delete("/assessments/:id", async (req, res) => {
 async function generateQuestionsWithAI(
   assessmentId: number,
   mode: string,
-  inputText: string,
+  title: string,
+  inputText: string | null,
   difficulty: string,
   targetCount: number,
 ): Promise<void> {
@@ -148,27 +149,29 @@ async function generateQuestionsWithAI(
 
   try {
     const systemPrompt = mode === "curriculum"
-      ? `You are an expert assessment designer for educators and trainers. Given a curriculum description, generate high-quality assessment questions that validate learning outcomes. Follow Bloom's taxonomy. Ensure coverage across all modules and skills mentioned.`
-      : `You are an expert assessment designer for recruiters and hiring managers. Given a job description, generate role-aligned assessment questions that evaluate candidates fairly and effectively. Focus on practical, job-relevant skills.`;
+      ? `You are an expert assessment designer for educators and trainers. Generate high-quality assessment questions that validate learning outcomes. Follow Bloom's taxonomy. Ensure coverage across all relevant skills and concepts.`
+      : `You are an expert assessment designer for recruiters and hiring managers. Generate role-aligned assessment questions that evaluate candidates fairly and effectively. Focus on practical, job-relevant skills for the given role.`;
 
     const difficultyInstruction = difficulty === "mixed"
       ? "Create a mix: roughly 30% easy, 40% medium, 30% hard."
       : `All questions should be ${difficulty} difficulty.`;
 
-    const userPrompt = `
-${mode === "curriculum" ? "CURRICULUM:" : "JOB DESCRIPTION:"}
-${inputText}
+    const contextSection = inputText && inputText.trim().length > 0
+      ? `${mode === "curriculum" ? "CURRICULUM MATERIAL:" : "JOB DESCRIPTION:"}\n${inputText}\n`
+      : `${mode === "curriculum" ? "COURSE/TOPIC:" : "ROLE:"} ${title}\n(Generate questions based on the standard knowledge and skills expected for this ${mode === "curriculum" ? "course or topic" : "role"}.)\n`;
 
-Generate exactly ${targetCount} assessment questions for this ${mode === "curriculum" ? "curriculum" : "job description"}.
+    const userPrompt = `
+${contextSection}
+Generate exactly ${targetCount} assessment questions for: "${title}"
 ${difficultyInstruction}
 
 Include a mix of question types:
-- MCQ (multiple choice with 4 options): good for concept checks and knowledge testing
-- SAQ (short answer): good for analytical thinking and explanation
-- Coding: good for technical skills (only if technical skills mentioned)
-- Caselet: good for scenario-based problem solving
+- MCQ (multiple choice with 4 options): for concept checks and knowledge testing
+- SAQ (short answer questions): for analytical thinking and explanation
+- Coding: for technical/programming skills (include only if relevant to the topic/role)
+- Caselet: for scenario-based problem solving and applied thinking
 
-First, extract the key skills from the input. Then generate questions mapped to those skills.
+First, identify and extract the key skills, concepts, or competencies relevant to "${title}". Then generate questions mapped to those skills.
 
 Respond with ONLY valid JSON in this exact format:
 {
@@ -193,8 +196,9 @@ Rules:
 - MCQ must always have exactly 4 options and a correctAnswer
 - SAQ and caselet have null options and null correctAnswer
 - Coding questions may optionally have a sample solution in correctAnswer
-- All questions must be specific to the given ${mode === "curriculum" ? "curriculum" : "job description"}, not generic
+- All questions must be specific and relevant to "${title}", not generic
 - Avoid redundant or repetitive questions
+- Ensure the sortOrder is sequential starting from 1
 `;
 
     const response = await openai.chat.completions.create({
@@ -276,6 +280,7 @@ router.post("/assessments/:id/generate", async (req, res) => {
     generateQuestionsWithAI(
       assessment.id,
       assessment.mode,
+      assessment.title,
       assessment.inputText,
       assessment.difficulty,
       assessment.targetQuestionCount,

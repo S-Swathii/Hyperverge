@@ -11,8 +11,8 @@ import type { CreateAssessmentBodyMode } from "./createAssessmentBodyMode";
 export interface CreateAssessmentBody {
   mode: CreateAssessmentBodyMode;
   title: string;
-  /** The raw curriculum or JD text */
-  inputText: string;
+  /** Optional source material (curriculum or JD text) */
+  inputText?: string | null;
   difficulty?: CreateAssessmentBodyDifficulty;
   /**
    * @minimum 5
